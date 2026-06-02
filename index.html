@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>西安美食地图</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', sans-serif; }
+        #map { height: 100vh; width: 100%; }
+        .custom-popup { max-width: 320px; }
+        .popup-title { font-size: 16px; font-weight: bold; color: #c00; margin-bottom: 8px; }
+        .popup-type { font-size: 12px; color: #666; margin-bottom: 8px; }
+        .popup-desc { font-size: 13px; color: #333; line-height: 1.6; }
+        .legend { position: fixed; bottom: 20px; left: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+        .legend-item { display: flex; align-items: center; margin-bottom: 8px; }
+        .legend-item:last-child { margin-bottom: 0; }
+        .legend-icon { width: 20px; height: 20px; margin-right: 8px; display: flex; align-items: center; justify-content: center; }
+        .legend-text { font-size: 14px; color: #333; }
+        .star-icon { font-size: 20px; }
+        .dot-icon { width: 12px; height: 12px; background: #c00; border-radius: 50%; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-icon star-icon">⭐</div>
+            <span class="legend-text">地标</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-icon dot-icon"></div>
+            <span class="legend-text">美食店铺</span>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([34.2645, 108.9440], 11);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        const locations = [
+            { id: 1, name: '大雁塔', type: '地标', description: '📍 唐代佛教建筑，玄奘为放置佛经而建<br><br>🎯 游玩建议：建议下午前往，登塔俯瞰西安城<br>⏰ 游玩时间：2-3小时<br><br>🌟 周边推荐：<br>• 大雁塔北广场音乐喷泉<br>  - 周一至周五：12:00、14:00、16:00、18:00<br>  - 周六周日及法定节假日：12:00、14:00、16:00、18:00、20:30<br>  - 夏季（6-9月）加演21:00场次<br>  - 每场约20分钟<br>• 大慈恩寺遗址公园（免费）<br>• 大悦城购物中心<br><br>🚗 从酒店出发：<br>• 驾车：约15分钟（6公里）<br>• 地铁：3号线大雁塔站B口出，步行5分钟<br>• 公交：乘坐曲江旅游专线', lat: 34.2257, lng: 108.9528, isLandmark: true },
+            { id: 2, name: '玉祥门美豪酒店', type: '地标', description: '📍 位于玉祥门附近<br><br>🏨 酒店位置便利，靠近地铁站<br><br>🚗 交通优势：<br>• 地铁：2号线北大街站步行10分钟<br>• 驾车：距钟楼约10分钟车程<br>• 周边美食丰富，步行可达回坊', lat: 34.2745, lng: 108.9085, isLandmark: true },
+            { id: 3, name: '陕西历史博物馆', type: '地标', description: '📍 中国第一座大型现代化国家级博物馆<br><br>🎯 游玩建议：提前预约，建议上午9点开门即入<br>⏰ 游玩时间：3-4小时（基本陈列馆）<br><br>🌟 镇馆之宝：<br>• 兽首玛瑙杯<br>• 舞马衔杯纹银壶<br>• 鸳鸯莲瓣纹金碗<br><br>💡 预约Tips：免费不免票，需提前在官方公众号预约<br><br>🚗 从酒店出发：<br>• 驾车：约20分钟（7公里）<br>• 地铁：2号线小寨站换乘3号线，陕西历史博物馆站<br>• 公交：乘坐26路、701路', lat: 34.2258, lng: 108.9365, isLandmark: true },
+            { id: 4, name: '秦始皇兵马俑博物馆', type: '地标', description: '📍 世界八大奇迹之一，秦始皇陵陪葬坑<br><br>🎯 游玩建议：建议安排一整天，上午游览兵马俑<br>⏰ 游玩时间：3-4小时<br>💰 门票：120元/人（学生半价）<br>📅 开放时间：8:30-18:30（17:00停止入园）<br><br>🌟 必看景点：<br>• 一号坑：最大的兵马俑坑，气势恢宏<br>• 二号坑：兵种最丰富，有跪射俑<br>• 三号坑：统帅指挥中心<br>• 铜车马展厅：精美青铜器<br><br>🚗 从酒店出发：<br>• 驾车：约1小时（40公里）<br>• 公交：火车站东广场乘坐游5路（306路）<br>• 建议：跟团或自驾，距离市区较远', lat: 34.3875, lng: 109.2620, isLandmark: true },
+            { id: 5, name: '骊山华清宫·长恨歌演出', type: '地标', description: '📍 大型实景历史舞剧，演绎唐明皇与杨贵妃的爱情故事<br><br>🎯 游玩建议：下午游览华清宫，晚上看演出<br>⏰ 演出时间：每晚20:10-21:20（夏季可能加场）<br>💰 门票：演出票298-988元不等（按区域）<br>🎫 华清宫门票：120元/人<br><br>🌟 演出特色：<br>• 3000平方米LED舞台<br>• 200多名演员<br>• 真山真水实景演出<br>• 高科技灯光音响<br><br>🚗 从酒店出发：<br>• 驾车：约45分钟（30公里）<br>• 公交：火车站东广场乘坐914/915路<br>• 建议：提前网上购票，节假日非常火爆', lat: 34.2285, lng: 109.2105, isLandmark: true },
+            { id: 101, name: '子午路张记肉夹馍', type: '肉夹馍', description: '📍 西安著名肉夹馍连锁<br><br>🥘 推荐菜：腊汁肉夹馍、优质夹馍<br>💰 人均：15-20元<br>⏳ 排队：中午需排队10-15分钟<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★★<br>📌 地址：碑林区建设东路3号', lat: 34.2380, lng: 108.9550 },
+            { id: 102, name: '黑佑福水盆', type: '水盆羊肉', description: '📍 特色水盆羊肉<br><br>🥘 推荐菜：水盆羊肉、月牙饼<br>💰 人均：35-45元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★<br>💡 有团购优惠', lat: 34.2178, lng: 108.9520 },
+            { id: 103, name: '石洪腊牛肉肉夹馍糊辣汤', type: '肉夹馍/糊辣汤', description: '📍 腊牛肉夹馍配糊辣汤<br><br>🥘 推荐菜：腊牛肉夹馍、糊辣汤<br>💰 人均：20-25元<br>⏳ 排队：周末需排队<br>⭐ 吃辣：★★★★★<br>🌶️ 不吃辣：★★☆☆☆', lat: 34.2165, lng: 108.9510 },
+            { id: 104, name: '寇家葫芦头', type: '葫芦头', description: '📍 红专南路店<br><br>🥘 推荐菜：葫芦头泡馍、梆梆肉<br>💰 人均：45-55元<br>⏳ 排队：饭点需排队20分钟<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2085, lng: 108.9545 },
+            { id: 105, name: '罗家面', type: '面食', description: '📍 特色陕西面食<br><br>🥘 推荐菜：油泼面、臊子面<br>💰 人均：18-25元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2078, lng: 108.9535 },
+            { id: 106, name: '张记肉夹馍', type: '肉夹馍', description: '📍 腊汁肉揪面片是特色<br><br>🥘 推荐菜：腊汁肉揪面片、肉夹馍<br>💰 人均：20-30元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★', lat: 34.2070, lng: 108.9530 },
+            { id: 107, name: '赵记笼笼肉夹馍', type: '肉夹馍', description: '📍 笼笼肉夹馍，独特风味<br><br>🥘 推荐菜：笼笼肉夹馍、粉丝汤<br>💰 人均：15-20元<br>⏳ 排队：周末需排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2065, lng: 108.9525 },
+            { id: 108, name: '吴升米皮', type: '米皮', description: '📍 西安知名米皮店<br><br>🥘 推荐菜：米皮、肉夹馍<br>💰 人均：15-20元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★★<br>🌶️ 不吃辣：★★★★☆', lat: 34.2060, lng: 108.9520 },
+            { id: 109, name: '城南饺子馆', type: '饺子', description: '📍 地道陕西饺子<br><br>🥘 推荐菜：酸汤水饺、韭菜鸡蛋饺<br>💰 人均：30-40元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★', lat: 34.2055, lng: 108.9515 },
+            { id: 110, name: '芙蓉街刚刚烤肉', type: '烤肉', description: '📍 特色烤肉店<br><br>🥘 推荐菜：烤筋、烤腰子、烤肉串<br>💰 人均：50-70元<br>⏳ 排队：晚上需排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2050, lng: 108.9510 },
+            { id: 111, name: '小骆驼烤肉', type: '烤肉', description: '📍 于华南路店，碳烤烤肉<br><br>🥘 推荐菜：烤筋、鸡翅、烤饼<br>💰 人均：60-80元<br>⏳ 排队：晚上需排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.1950, lng: 108.9550 },
+            { id: 112, name: '小艺烧烤', type: '烧烤', description: '📍 特色烧烤店<br><br>🥘 推荐菜：烤茄子、烤鸡翅、烤筋<br>💰 人均：50-70元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.1945, lng: 108.9545 },
+            { id: 113, name: '一间楼泡馍', type: '泡馍', description: '📍 老字号泡馍馆<br><br>🥘 推荐菜：牛羊肉泡馍、小炒泡馍<br>💰 人均：40-50元<br>⏳ 排队：饭点需排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★', lat: 34.1940, lng: 108.9540 },
+            { id: 114, name: '迪尼庭院', type: '碳烤烤肉', description: '📍 麦苋街店<br><br>🥘 推荐菜：烤肉串、烤筋、烤腰子<br>💰 人均：50-70元<br>⏳ 排队：晚上需排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 碳烤1.2元/串', lat: 34.2680, lng: 108.9285 },
+            { id: 115, name: '胜胜烤肉', type: '碳烤烤肉', description: '📍 家属院里<br><br>🥘 推荐菜：烤肉串、烤筋、烤腰子<br>💰 人均：50-70元<br>⏳ 排队：需排队30分钟+<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 1.2元/串，肉串较大', lat: 34.2675, lng: 108.9290 },
+            { id: 116, name: '四宝庭院', type: '烤肉', description: '📍 学习巷店<br><br>🥘 推荐菜：烤肉串、烤筋<br>💰 人均：40-60元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 碳烤电烤交替，1元/串', lat: 34.2645, lng: 108.9255 },
+            { id: 117, name: '费萨尔烤肉', type: '碳烤烤肉', description: '📍 庙后街店<br><br>🥘 推荐菜：烤肉串、烤筋<br>💰 人均：40-60元<br>⏳ 排队：排队时间长<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 店小人多，1元/串', lat: 34.2660, lng: 108.9235 },
+            { id: 118, name: '张庆烤肉', type: '碳烤烤肉', description: '📍 广济街店<br><br>🥘 推荐菜：烤肉串、烤筋、烤腰子<br>💰 人均：50-70元<br>⏳ 排队：晚上需排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 碳烤1.2元/串', lat: 34.2630, lng: 108.9275 },
+            { id: 119, name: '杨家烤肉', type: '电烤烤肉', description: '📍 庙后街店<br><br>🥘 推荐菜：烤肉串、烤筋<br>💰 人均：50-70元<br>⏳ 排队：需排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 电烤1.2元/串', lat: 34.2655, lng: 108.9245 },
+            { id: 120, name: '朱选民米皮', type: '米皮', description: '📍 近一年人气高<br><br>🥘 推荐菜：米皮、擀面皮<br>💰 人均：15-20元<br>⏳ 排队：中午需排队<br>⭐ 吃辣：★★★★★<br>🌶️ 不吃辣：★★★★☆<br>💡 辣椒油特别香<br>📌 地址：碑林区西木头市与竹笆市交叉口', lat: 34.2645, lng: 108.9440 },
+            { id: 121, name: '薛昌利米皮', type: '米皮', description: '📍 南门外店，知名米皮连锁<br><br>🥘 推荐菜：米皮、肉夹馍<br>💰 人均：15-20元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★★<br>🌶️ 不吃辣：★★★★☆', lat: 34.2400, lng: 108.9250 },
+            { id: 122, name: '拴马桩面皮', type: '面皮', description: '📍 大学南路店<br><br>🥘 推荐菜：面皮、肉夹馍<br>💰 人均：12-18元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★★<br>🌶️ 不吃辣：★★★★☆<br>💡 交通医院旁那家更好吃<br>📌 地址：碑林区大学南路', lat: 34.2280, lng: 108.9080 },
+            { id: 123, name: '八亩沟面皮', type: '面皮', description: '📍 草场坡店<br><br>🥘 推荐菜：面皮、米皮<br>💰 人均：12-18元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2200, lng: 108.9420 },
+            { id: 124, name: '张兴邦面皮', type: '面皮', description: '📍 连锁店<br><br>🥘 推荐菜：面皮、肉夹馍<br>💰 人均：12-18元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 有团购优惠', lat: 34.2350, lng: 108.9150 },
+            { id: 125, name: '老焦肉夹馍', type: '肉夹馍', description: '📍 龙首村店<br><br>🥘 推荐菜：腊汁肉夹馍、优质夹馍<br>💰 人均：15-20元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★<br>📌 地址：龙首北路与永新路交叉口（夜市摊）', lat: 34.2850, lng: 108.9220 },
+            { id: 126, name: '永盛斋泡馍', type: '葫芦头泡馍', description: '📍 东关南街店<br><br>🥘 推荐菜：葫芦头泡馍、梆梆肉<br>💰 人均：45-55元<br>⏳ 排队：饭点需排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2450, lng: 108.9650 },
+            { id: 127, name: '杨家粉蒸肉', type: '粉蒸肉', description: '📍 安东街店<br><br>🥘 推荐菜：粉蒸肉配荷叶饼<br>💰 人均：25-35元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2380, lng: 108.9620 },
+            { id: 128, name: '牛记水饺', type: '水饺', description: '📍 安东街店<br><br>🥘 推荐菜：酸汤水饺、素三鲜饺<br>💰 人均：30-40元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★', lat: 34.2375, lng: 108.9615 },
+            { id: 129, name: '精宴胡辣汤', type: '胡辣汤', description: '📍 团结南路店<br><br>🥘 推荐菜：胡辣汤、锦福包子<br>💰 人均：15-20元<br>⏳ 排队：早上需排队<br>⭐ 吃辣：★★★★★<br>🌶️ 不吃辣：★★☆☆☆', lat: 34.2100, lng: 108.8650 },
+            { id: 130, name: '马峰酸汤饺子', type: '酸汤饺子', description: '📍 龙首北路店<br><br>🥘 推荐菜：酸汤水饺、炸牛肉盒<br>💰 人均：30-40元<br>⏳ 排队：饭点需排队40分钟+<br>⭐ 吃辣：★★★★☆<br>🌶️ 不吃辣：★★★★☆<br>💡 炸牛肉盒巨好吃<br>📌 地址：龙首北路永新路18号', lat: 34.2920, lng: 108.9180 },
+            { id: 131, name: '元元泡馍', type: '泡馍', description: '📍 小皮院店<br><br>🥘 推荐菜：牛羊肉泡馍<br>💰 人均：40-50元<br>⏳ 排队：饭点需排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★', lat: 34.2685, lng: 108.9215 },
+            { id: 132, name: '机家泡馍', type: '泡馍', description: '📍 明巷店<br><br>🥘 推荐菜：牛羊肉泡馍<br>💰 人均：40-50元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★', lat: 34.2670, lng: 108.9205 },
+            { id: 133, name: '邢老三泡馍', type: '泡馍', description: '📍 劳动西路店<br><br>🥘 推荐菜：牛羊肉泡馍、小炒泡馍<br>💰 人均：40-50元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★★', lat: 34.2320, lng: 108.8850 },
+            { id: 134, name: '老乌家小炒', type: '小炒泡馍', description: '📍 大皮院店<br><br>🥘 推荐菜：小炒泡馍、优质小炒<br>💰 人均：45-55元<br>⏳ 排队：饭点需排队<br>⭐ 吃辣：★★★★★<br>🌶️ 不吃辣：★☆☆☆☆<br>📌 地址：莲湖区回民街大皮院91号', lat: 34.2645, lng: 108.9420 },
+            { id: 135, name: '三姐妹餐厅', type: '家常菜', description: '📍 清真家常菜馆<br><br>🥘 推荐菜：炒肉片、炖牛肉、酸辣土豆丝<br>💰 人均：60-80元<br>⏳ 排队：饭点需排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2580, lng: 108.9220 },
+            { id: 136, name: '纳家楼', type: '陕菜', description: '📍 连锁店<br><br>🥘 推荐菜：葫芦鸡、老碗鱼、油泼面<br>💰 人均：70-90元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2450, lng: 108.9100 },
+            { id: 137, name: '陕派长安', type: '陕菜', description: '📍 连锁店<br><br>🥘 推荐菜：葫芦鸡、肉夹馍、凉皮<br>💰 人均：60-80元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2250, lng: 108.9180 },
+            { id: 138, name: '大厨小馆', type: '陕菜', description: '📍 连锁店<br><br>🥘 推荐菜：糖醋里脊、鱼香肉丝、干锅菜花<br>💰 人均：50-70元<br>⏳ 排队：基本不排队<br>⭐ 吃辣：★★★☆☆<br>🌶️ 不吃辣：★★★★☆', lat: 34.2150, lng: 108.9250 }
+        ];
+
+        locations.forEach(loc => {
+            const markerIcon = loc.isLandmark 
+                ? L.divIcon({ className: 'landmark-icon', html: '<span style="font-size: 24px;">⭐</span>', iconSize: [30, 30], iconAnchor: [15, 15] })
+                : L.circleMarker([loc.lat, loc.lng], { radius: 6, fillColor: '#c00', color: '#fff', weight: 2, fillOpacity: 0.8 });
+
+            const popupContent = `<div class="custom-popup"><div class="popup-title">${loc.name}</div><div class="popup-type">${loc.type}</div><div class="popup-desc">${loc.description}</div></div>`;
+
+            if (loc.isLandmark) {
+                L.marker([loc.lat, loc.lng], { icon: markerIcon }).addTo(map).bindPopup(popupContent);
+            } else {
+                markerIcon.addTo(map).bindPopup(popupContent);
+            }
+        });
+    </script>
+</body>
+</html>
